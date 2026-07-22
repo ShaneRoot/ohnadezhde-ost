@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>О надежде молчи до конца — Original Soundtrack</title>
+  <meta name="description" content="Музыкальный плейлист, созданный как саундтрек к истории «О надежде молчи до конца». 32 трека, объединённые в восемь эмоциональных актов.">
+  <meta name="theme-color" content="#0A0A0C">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="О надежде молчи до конца — Original Soundtrack">
+  <meta property="og:description" content="Музыкальный плейлист, созданный как саундтрек к истории «О надежде молчи до конца». 32 трека, объединённые в восемь эмоциональных актов.">
+  <!-- После публикации замените content на полный URL изображения, например: https://yourdomain.com/assets/images/og-image.jpg -->
+  <meta property="og:image" content="">
+  <meta property="og:locale" content="ru_RU">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="О надежде молчи до конца — Original Soundtrack">
+  <meta name="twitter:description" content="Музыкальный плейлист, созданный как саундтрек к истории «О надежде молчи до конца». 32 трека, объединённые в восемь эмоциональных актов.">
+  <meta name="twitter:image" content="">
+
+  <!-- Favicon placeholder -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♪</text></svg>">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ===== HERO ===== -->
+  <header class="hero" id="hero">
+    <div class="hero__bg">
+      <img
+        src="assets/images/hero-cover.jpg"
+        alt=""
+        class="hero__bg-image"
+        width="1920"
+        height="1080"
+        data-fallback
+      >
+      <div class="hero__overlay"></div>
+      <div class="hero__noise" aria-hidden="true"></div>
+    </div>
+
+    <div class="hero__content reveal-static">
+      <p class="hero__eyebrow">A soundtrack for the story</p>
+      <h1 class="hero__title">О надежде молчи до конца</h1>
+      <p class="hero__subtitle">Original Soundtrack</p>
+      <blockquote class="hero__quote">
+        <p>Некоторые истории невозможно забыть.<br>
+        Некоторые чувства невозможно объяснить.<br>
+        Но иногда их можно услышать.</p>
+      </blockquote>
+      <p class="hero__meta">32 tracks · 8 acts</p>
+
+      <div class="hero__actions">
+        <button class="btn btn--primary" data-scroll="#tracklist" type="button">
+          <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+          Слушать плейлист
+        </button>
+        <button class="btn btn--ghost" data-scroll="#quotes" type="button">
+          Цитаты из истории
+        </button>
+      </div>
+    </div>
+
+    <a href="#album" class="hero__scroll" aria-label="Прокрутить вниз">
+      <span class="hero__scroll-line"></span>
+    </a>
+  </header>
+
+  <main>
+
+    <!-- ===== ALBUM ===== -->
+    <section class="album section" id="album">
+      <div class="container album__grid">
+        <div class="album__cover-wrap reveal">
+          <div class="album__vinyl" aria-hidden="true"></div>
+          <div class="album__cover">
+            <img
+              src="assets/images/album-cover.png"
+              alt="Обложка саундтрека «О надежде молчи до конца»"
+              width="600"
+              height="600"
+              loading="lazy"
+              data-fallback
+            >
+          </div>
+        </div>
+
+        <div class="album__info reveal">
+          <p class="section-label">Original Soundtrack</p>
+          <h2 class="album__title">О надежде молчи до конца</h2>
+          <p class="album__description">
+            Музыкальная история о близости, страхе, потере, выборе и надежде.
+            Треки расположены в порядке, который следует за эмоциональным развитием сюжета.
+          </p>
+          <div class="album__stats">
+            <span>32 трека</span>
+            <span class="album__stats-divider" aria-hidden="true">·</span>
+            <span>8 актов</span>
+          </div>
+          <button class="btn btn--primary album__play-btn" data-scroll="#tracklist" type="button">
+            <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+            Слушать плейлист
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== QUOTES ===== -->
+    <section class="quotes-section section" id="quotes">
+      <div class="container">
+        <div class="section-header reveal">
+          <h2 class="section-title">Из истории</h2>
+          <p class="section-subtitle">
+            Строки, которые звучат вместе с музыкой — из фанфика «О надежде молчи до конца».
+          </p>
+        </div>
+        <div id="quotes-container" class="quotes-grid"></div>
+      </div>
+    </section>
+
+    <!-- ===== TRACKLIST ===== -->
+    <section class="tracklist-section section" id="tracklist">
+      <div class="container">
+        <div class="section-header reveal">
+          <h2 class="section-title">Tracklist</h2>
+          <p class="section-subtitle">
+            Восемь музыкальных актов — от первой надежды до эпилога. Нажмите на трек, чтобы слушать.
+          </p>
+        </div>
+
+        <!-- Search -->
+        <div class="search-bar reveal">
+          <svg class="search-bar__icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M16 16l5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <input
+            type="search"
+            id="search-input"
+            class="search-bar__input"
+            placeholder="Найти песню или исполнителя"
+            autocomplete="off"
+            aria-label="Поиск по трек-листу"
+          >
+          <button
+            type="button"
+            id="search-clear"
+            class="search-bar__clear"
+            aria-label="Очистить поиск"
+            hidden
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Filter -->
+        <nav class="filter-nav reveal" aria-label="Фильтр по актам">
+          <button class="filter-btn is-active" data-filter="all" type="button" aria-pressed="true">Все акты</button>
+          <button class="filter-btn" data-filter="I" type="button" aria-pressed="false">ACT I</button>
+          <button class="filter-btn" data-filter="II" type="button" aria-pressed="false">ACT II</button>
+          <button class="filter-btn" data-filter="III" type="button" aria-pressed="false">ACT III</button>
+          <button class="filter-btn" data-filter="IV" type="button" aria-pressed="false">ACT IV</button>
+          <button class="filter-btn" data-filter="V" type="button" aria-pressed="false">ACT V</button>
+          <button class="filter-btn" data-filter="VI" type="button" aria-pressed="false">ACT VI</button>
+          <button class="filter-btn" data-filter="VII" type="button" aria-pressed="false">ACT VII</button>
+          <button class="filter-btn" data-filter="VIII" type="button" aria-pressed="false">ACT VIII</button>
+        </nav>
+
+        <p id="no-results" class="no-results" hidden>
+          Ничего не найдено. Попробуйте изменить запрос.
+        </p>
+
+        <div id="tracklist-container" class="tracklist-container"></div>
+      </div>
+    </section>
+
+    <!-- ===== SHARE ===== -->
+    <section class="share-section section">
+      <div class="container share-section__inner reveal">
+        <button class="btn btn--ghost" id="btn-copy-link" type="button">
+          <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M6 16V6a2 2 0 012-2h10" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+          Скопировать ссылку на страницу
+        </button>
+        <button class="btn btn--ghost" id="btn-share" type="button">
+          <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="18" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="6" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="18" cy="19" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M8.5 10.5l7-4M8.5 13.5l7 4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+          Поделиться
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p class="footer__title">О надежде молчи до конца</p>
+      <p class="footer__subtitle">Made as a personal soundtrack</p>
+      <blockquote class="footer__quote">
+        <p>Some stories never really end.<br>They simply become music.</p>
+      </blockquote>
+      <p class="footer__year">© <span id="footer-year"></span></p>
+      <button class="back-to-top" id="back-to-top" type="button" aria-label="Вернуться наверх">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ===== MINI PLAYER ===== -->
+  <aside
+    class="mini-player"
+    id="mini-player"
+    aria-hidden="true"
+    aria-label="Мини-плеер"
+  >
+    <div
+      class="mini-player__progress"
+      id="mini-player-progress"
+      role="slider"
+      aria-label="Прогресс воспроизведения"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+      tabindex="0"
+    >
+      <div class="mini-player__progress-bar" id="mini-player-progress-bar"></div>
+    </div>
+    <div class="mini-player__inner">
+      <img
+        id="mini-player-cover"
+        class="mini-player__cover"
+        src="assets/images/album-cover.png"
+        alt=""
+        width="48"
+        height="48"
+        data-fallback
+      >
+      <div class="mini-player__info">
+        <p class="mini-player__label" id="mini-player-label">Now playing</p>
+        <p class="mini-player__title" id="mini-player-title">—</p>
+        <p class="mini-player__artist" id="mini-player-artist">—</p>
+      </div>
+      <div class="mini-player__controls">
+        <button class="mini-player__ctrl" id="mini-player-prev" type="button" aria-label="Предыдущий трек">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6v12M18 6l-8 6 8 6V6z" fill="currentColor"/></svg>
+        </button>
+        <button class="mini-player__ctrl mini-player__ctrl--play" id="mini-player-play" type="button" aria-label="Воспроизвести">
+          <svg class="icon-play-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+          <svg class="icon-pause-svg" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M6 5h4v14H6zm8 0h4v14h-4z" fill="currentColor"/></svg>
+        </button>
+        <button class="mini-player__ctrl" id="mini-player-next" type="button" aria-label="Следующий трек">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l8 6-8 6V6zm10 0v12h2V6h-2z" fill="currentColor"/></svg>
+        </button>
+      </div>
+      <button class="mini-player__close" id="mini-player-close" type="button" aria-label="Закрыть мини-плеер">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <audio id="audio-element" preload="metadata"></audio>
+
+  <!-- ===== TOAST ===== -->
+  <div
+    id="toast-container"
+    class="toast"
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+  ></div>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
