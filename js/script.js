@@ -4,81 +4,6 @@
 
 const AUDIO_DIR = "assets/audio/";
 
-const storyQuotes = [
-  {
-    act: "I",
-    text: "Господи, ничего себе! Это же настоящий дворец!",
-    context: "Кларк, прибывая в Хартфорд-Хаус",
-    mood: "mansion"
-  },
-  {
-    act: "I",
-    text: "Словно под сводами особняка поселилось нечто зловещее — и это нечто было связано с самим этим домом и с семьёй, жившей здесь веками.",
-    context: "Первые часы в особняке",
-    mood: "shadow"
-  },
-  {
-    act: "II",
-    text: "Первое впечатление, которое запомнила Кларк, — это глаза. Большие светлые зелёные глаза, которые, не мигая, смотрели на неё — в неё, куда-то даже дальше.",
-    context: "Знакомство с Лексой",
-    mood: "eyes"
-  },
-  {
-    act: "III",
-    text: "Беллами плюс один, а кто этот один — неважно. Этот плюс один никогда не станет «ВЫ».",
-    context: "Ужин в Хартфорд-Хаусе",
-    mood: "cracks"
-  },
-  {
-    act: "III",
-    text: "Никто никогда не приводил Кларк в то состояние бешенства, какое она испытала возле бассейна Хартфордов.",
-    context: "У бассейна",
-    mood: "storm"
-  },
-  {
-    act: "IV",
-    text: "Глядя на Лексу, она вдруг ощутила, что всё давно решено и предначертано.",
-    context: "Поле с мечом",
-    mood: "fate"
-  },
-  {
-    act: "V",
-    text: "Прижимаясь друг к другу, они становились одним целым, которое уже нельзя было разделить.",
-    context: "Ночь в Лондоне",
-    mood: "love"
-  },
-  {
-    act: "VI",
-    text: "Лекса словно знала, какой эффект она производит — и устоять перед ней было невозможно.",
-    context: "Между яростью и притяжением",
-    mood: "tension"
-  },
-  {
-    act: "VII",
-    text: "Я больше не хочу бояться.",
-    context: "Лекса, накануне суда",
-    mood: "courage"
-  },
-  {
-    act: "VII",
-    text: "Когда всё это закончится — я буду ждать тебя.",
-    context: "Кларк",
-    mood: "waiting"
-  },
-  {
-    act: "VIII",
-    text: "Я просто хочу остаться с тобой. Неважно где — в Лондоне или в другом месте.",
-    context: "После суда",
-    mood: "home"
-  },
-  {
-    act: "VIII",
-    text: "Хорошо. Тогда поехали домой.",
-    context: "Финал",
-    mood: "epilogue"
-  }
-];
-
 const soundtrackActs = [
   {
     number: "I",
@@ -97,6 +22,7 @@ const soundtrackActs = [
     description: "Когда чужой человек становится самым важным.",
     tracks: [
       { number: 5, title: "Strange Birds", artist: "Birdy", audio: "" },
+      { number: 33, title: "Can't Pretend", artist: "Tom Odell", audio: "" },
       { number: 6, title: "Suspicion", artist: "LP", audio: "" },
       { number: 7, title: "Смотри", artist: "Полина Гагарина", audio: "" },
       { number: 8, title: "Lay All Your Love on Me", artist: "Karen Elson", audio: "" }
@@ -170,6 +96,20 @@ const soundtrackActs = [
   }
 ];
 
+/** Порядок «Ключевых моментов» в секции Album (по сюжету) */
+const FEATURED_TRACK_ORDER = [
+  5,  // Главная тема Лексы
+  33, // Главная тема Кларк
+  19, // Борьба Кларк с чувствами к Лексе
+  12, // Внутренний мир Лексы, когда она встретила Кларк
+  22, // Фон рассказа Лексы о прошлом
+  16, // Чувства Кларк в момент рассказа Лексы
+  28, // Лекса отпускает Кларк
+  29, // Эмоции Кларк, когда Лекса говорит, что между ними не было ничего
+  17, // Тема Беллами
+  27, // Кларк уходит из особняка в последний раз
+];
+
 /* =============================================
    State
    ============================================= */
@@ -180,6 +120,7 @@ let selectedTrack = null;
 let selectedTrackIndex = -1;
 let isPlaying = false;
 let allTracksFlat = [];
+let layoutObserver = null;
 
 /* =============================================
    DOM References
@@ -189,7 +130,6 @@ const dom = {};
 
 function cacheDom() {
   dom.tracklistContainer = document.getElementById("tracklist-container");
-  dom.quotesContainer = document.getElementById("quotes-container");
   dom.searchInput = document.getElementById("search-input");
   dom.searchClear = document.getElementById("search-clear");
   dom.filterButtons = document.querySelectorAll(".filter-btn");
@@ -209,6 +149,14 @@ function cacheDom() {
   dom.toastContainer = document.getElementById("toast-container");
   dom.backToTop = document.getElementById("back-to-top");
   dom.footerYear = document.getElementById("footer-year");
+  dom.lyricsPanel = document.getElementById("lyrics-panel");
+  dom.lyricsPanelTitle = document.getElementById("lyrics-panel-title");
+  dom.lyricsScroll = document.getElementById("lyrics-scroll");
+  dom.lyricsContent = document.getElementById("lyrics-content");
+  dom.lyricsPanelToggle = document.getElementById("lyrics-panel-toggle");
+  dom.miniPlayerLyrics = document.getElementById("mini-player-lyrics");
+  dom.featuredTracks = document.getElementById("featured-tracks");
+  dom.albumFeatured = document.getElementById("album-featured");
 }
 
 /* =============================================
@@ -244,6 +192,136 @@ function buildFlatTracklist() {
   });
 }
 
+function getFeaturedTracks() {
+  if (typeof TRACK_LYRICS === "undefined") return [];
+
+  const featured = Object.entries(TRACK_LYRICS)
+    .filter(([, data]) => data.characterNote)
+    .map(([num, data]) => {
+      const number = Number(num);
+      const track = allTracksFlat.find((item) => item.number === number);
+      if (!track) return null;
+      return { ...track, characterNote: data.characterNote };
+    })
+    .filter(Boolean);
+
+  return featured.sort((a, b) => {
+    const indexA = FEATURED_TRACK_ORDER.indexOf(a.number);
+    const indexB = FEATURED_TRACK_ORDER.indexOf(b.number);
+    const orderA = indexA === -1 ? FEATURED_TRACK_ORDER.length + a.number : indexA;
+    const orderB = indexB === -1 ? FEATURED_TRACK_ORDER.length + b.number : indexB;
+    return orderA - orderB;
+  });
+}
+
+function goToFeaturedTrack(trackNumber) {
+  const track = allTracksFlat.find((item) => item.number === trackNumber);
+  if (!track) return;
+
+  const act = soundtrackActs.find((item) => item.tracks.some((t) => t.number === trackNumber));
+  const needsReset = Boolean(currentSearch) || currentFilter !== "all";
+
+  if (needsReset) {
+    if (currentSearch && dom.searchInput) {
+      dom.searchInput.value = "";
+      currentSearch = "";
+      if (dom.searchClear) dom.searchClear.hidden = true;
+    }
+    if (currentFilter !== "all") {
+      currentFilter = "all";
+      dom.filterButtons?.forEach((btn) => {
+        const isAll = btn.dataset.filter === "all";
+        btn.classList.toggle("is-active", isAll);
+        btn.setAttribute("aria-pressed", isAll ? "true" : "false");
+      });
+    }
+    renderTracklist();
+  }
+
+  smoothScrollTo("#tracklist");
+
+  window.setTimeout(() => {
+    const row = document.getElementById(`track-${trackNumber}`);
+    if (row) {
+      row.scrollIntoView({ behavior: "smooth", block: "center" });
+      row.focus({ preventScroll: true });
+    }
+    selectTrack(track, act, true);
+  }, needsReset ? 180 : 80);
+}
+
+function openTrackFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const trackParam = params.get("track") || window.location.hash.replace(/^#track-?/, "");
+  if (!trackParam) return;
+
+  const trackNumber = Number.parseInt(trackParam, 10);
+  if (!Number.isFinite(trackNumber)) return;
+
+  window.setTimeout(() => goToFeaturedTrack(trackNumber), 400);
+}
+
+function renderFeaturedTracks() {
+  if (!dom.featuredTracks) return;
+
+  const featured = getFeaturedTracks();
+  dom.featuredTracks.innerHTML = "";
+
+  if (featured.length === 0) {
+    dom.albumFeatured?.setAttribute("hidden", "");
+    return;
+  }
+
+  dom.albumFeatured?.removeAttribute("hidden");
+
+  featured.forEach((track) => {
+    const btn = createElement("button", "featured-track-btn");
+    btn.type = "button";
+    btn.appendChild(createElement("span", "featured-track-btn__number", padNumber(track.number)));
+
+    const body = createElement("div", "featured-track-btn__body");
+    body.appendChild(createElement("span", "featured-track-btn__title", track.title));
+    body.appendChild(createElement("span", "featured-track-btn__note", track.characterNote));
+    btn.appendChild(body);
+
+    btn.addEventListener("click", () => goToFeaturedTrack(track.number));
+    dom.featuredTracks.appendChild(btn);
+  });
+
+  initRevealObserver();
+}
+
+function hasTrackCharacterNote(trackNumber) {
+  return Boolean(typeof TRACK_LYRICS !== "undefined" && TRACK_LYRICS[trackNumber]?.characterNote);
+}
+
+function updateLayoutInsets() {
+  const height =
+    dom.miniPlayer?.classList.contains("is-visible") && dom.miniPlayer.offsetHeight
+      ? dom.miniPlayer.offsetHeight
+      : 0;
+
+  document.documentElement.style.setProperty("--mini-player-height", `${height}px`);
+}
+
+function initLayoutObserver() {
+  if (!dom.miniPlayer || typeof ResizeObserver === "undefined") {
+    updateLayoutInsets();
+    window.addEventListener("resize", updateLayoutInsets, { passive: true });
+    return;
+  }
+
+  if (layoutObserver) layoutObserver.disconnect();
+
+  layoutObserver = new ResizeObserver(() => {
+    updateLayoutInsets();
+  });
+
+  layoutObserver.observe(dom.miniPlayer);
+  window.addEventListener("resize", updateLayoutInsets, { passive: true });
+  updateLayoutInsets();
+}
+
 function formatTime(seconds) {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
   const m = Math.floor(seconds / 60);
@@ -267,99 +345,6 @@ function showToast(message) {
   toastTimeout = setTimeout(() => {
     dom.toastContainer.classList.remove("is-visible");
   }, 3500);
-}
-
-/* =============================================
-   Clipboard & Share
-   ============================================= */
-
-async function copyToClipboard(text) {
-  try {
-    if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-    const textarea = document.createElement("textarea");
-    textarea.value = text;
-    textarea.style.position = "fixed";
-    textarea.style.opacity = "0";
-    document.body.appendChild(textarea);
-    textarea.select();
-    const success = document.execCommand("copy");
-    document.body.removeChild(textarea);
-    return success;
-  } catch {
-    return false;
-  }
-}
-
-function copyPageLink() {
-  copyToClipboard(window.location.href).then((ok) => {
-    showToast(ok ? "Ссылка скопирована." : "Не удалось скопировать ссылку.");
-  });
-}
-
-async function sharePage() {
-  const shareData = {
-    title: "О надежде молчи до конца — Original Soundtrack",
-    text: "Музыкальный плейлист к истории «О надежде молчи до конца»",
-    url: window.location.href
-  };
-
-  if (navigator.share) {
-    try {
-      await navigator.share(shareData);
-    } catch (err) {
-      if (err.name !== "AbortError") copyPageLink();
-    }
-  } else {
-    copyPageLink();
-  }
-}
-
-/* =============================================
-   Quotes
-   ============================================= */
-
-function createQuoteCard(quote) {
-  const card = createElement("blockquote", `quote-card quote-card--${quote.mood} reveal`);
-  const text = createElement("p", "quote-card__text", `«${quote.text}»`);
-  const meta = createElement("footer", "quote-card__meta");
-  const act = createElement("span", "quote-card__act", `ACT ${quote.act}`);
-  const context = createElement("span", "quote-card__context", quote.context);
-
-  meta.appendChild(act);
-  meta.appendChild(context);
-  card.appendChild(text);
-  card.appendChild(meta);
-
-  return card;
-}
-
-function createActQuoteInterlude(actNumber) {
-  const quote = storyQuotes.find((q) => q.act === actNumber);
-  if (!quote) return null;
-
-  const interlude = createElement("div", `act-quote act-quote--${quote.mood} reveal`);
-  const inner = createElement("blockquote", "act-quote__inner");
-  const label = createElement("span", "act-quote__label", `ACT ${quote.act}`);
-  const text = createElement("p", "act-quote__text", `«${quote.text}»`);
-  const context = createElement("cite", "act-quote__context", quote.context);
-
-  inner.appendChild(label);
-  inner.appendChild(text);
-  inner.appendChild(context);
-  interlude.appendChild(inner);
-
-  return interlude;
-}
-
-function renderQuotes() {
-  if (!dom.quotesContainer) return;
-  dom.quotesContainer.innerHTML = "";
-  storyQuotes.forEach((quote) => {
-    dom.quotesContainer.appendChild(createQuoteCard(quote));
-  });
 }
 
 /* =============================================
@@ -412,9 +397,17 @@ function createTrackRow(track, act) {
   const row = createElement("button", "track-row");
   row.type = "button";
   row.dataset.trackNumber = track.number;
+  row.id = `track-${track.number}`;
+
+  if (hasTrackCharacterNote(track.number)) {
+    row.classList.add("track-row--featured");
+  }
+
   row.setAttribute(
     "aria-label",
-    `Воспроизвести: ${track.title}${track.artist ? ` — ${track.artist}` : ""}`
+    `Воспроизвести: ${track.title}${track.artist ? ` — ${track.artist}` : ""}${
+      hasTrackCharacterNote(track.number) ? ". Ключевой момент истории" : ""
+    }`
   );
 
   const number = createElement("span", "track-row__number", padNumber(track.number));
@@ -474,7 +467,6 @@ function renderTracklist() {
 
   dom.tracklistContainer.innerHTML = "";
   const acts = getFilteredActs();
-  const showInterludes = currentFilter === "all" && !currentSearch;
 
   if (acts.length === 0) {
     dom.noResults.hidden = false;
@@ -484,10 +476,6 @@ function renderTracklist() {
   dom.noResults.hidden = true;
 
   acts.forEach((act) => {
-    if (showInterludes) {
-      const interlude = createActQuoteInterlude(act.number);
-      if (interlude) dom.tracklistContainer.appendChild(interlude);
-    }
     dom.tracklistContainer.appendChild(createActCard(act));
   });
 
@@ -505,15 +493,99 @@ function highlightPlayingTrack() {
 }
 
 /* =============================================
+   Lyrics
+   ============================================= */
+
+function createLyricsBlock(original, translation, type = "line") {
+  const block = createElement("div", "lyrics-block");
+  if (type === "tag") block.classList.add("lyrics-block--tag");
+  if (!original && !translation) block.classList.add("lyrics-block--spacer");
+
+  if (original) {
+    block.appendChild(createElement("p", "lyrics-block__original", original));
+  }
+  if (translation) {
+    block.appendChild(createElement("p", "lyrics-block__translation", translation));
+  }
+
+  return block;
+}
+
+function setLyricsPanelOpen(open) {
+  if (!dom.lyricsPanel) return;
+
+  dom.lyricsPanel.hidden = false;
+  dom.lyricsPanel.classList.toggle("is-collapsed", !open);
+  dom.lyricsPanel.classList.toggle("is-visible", open);
+  document.body.classList.toggle("has-lyrics-panel", open);
+
+  const label = open ? "Скрыть текст песни" : "Показать текст песни";
+  dom.lyricsPanelToggle?.setAttribute("aria-label", label);
+  dom.miniPlayerLyrics?.setAttribute("aria-label", label);
+  dom.miniPlayerLyrics?.setAttribute("aria-pressed", open ? "true" : "false");
+  dom.miniPlayerLyrics?.classList.toggle("is-active", open);
+
+  requestAnimationFrame(updateLayoutInsets);
+}
+
+function showLyrics(track) {
+  if (!dom.lyricsPanel || !track) return;
+
+  const data = typeof TRACK_LYRICS !== "undefined" ? TRACK_LYRICS[track.number] : null;
+
+  dom.lyricsPanelTitle.textContent = `${track.title}${track.artist ? ` — ${track.artist}` : ""}`;
+  dom.lyricsContent.innerHTML = "";
+
+  if (dom.lyricsScroll) dom.lyricsScroll.scrollTop = 0;
+
+  if (data?.characterNote) {
+    const note = createElement("div", "lyrics-character-note");
+    note.appendChild(createElement("span", "lyrics-character-note__label", "Тема персонажа"));
+    note.appendChild(createElement("p", "lyrics-character-note__text", data.characterNote));
+    dom.lyricsContent.appendChild(note);
+  }
+
+  if (data?.translationNote) {
+    const note = createElement("p", "lyrics-translation-note", data.translationNote);
+    dom.lyricsContent.appendChild(note);
+  }
+
+  if (!data || !data.lines?.length) {
+    dom.lyricsContent.appendChild(createElement("p", "lyrics-empty", "Текст песни пока не добавлен."));
+  } else {
+    data.lines.forEach(([original, translation, type]) => {
+      dom.lyricsContent.appendChild(createLyricsBlock(original, translation, type || "line"));
+    });
+  }
+
+  setLyricsPanelOpen(true);
+}
+
+function hideLyrics() {
+  if (!dom.lyricsPanel) return;
+  dom.lyricsPanel.hidden = true;
+  dom.lyricsPanel.classList.remove("is-visible", "is-collapsed");
+  document.body.classList.remove("has-lyrics-panel");
+  if (dom.lyricsContent) dom.lyricsContent.innerHTML = "";
+  dom.miniPlayerLyrics?.classList.remove("is-active");
+  dom.miniPlayerLyrics?.setAttribute("aria-pressed", "false");
+  dom.miniPlayerLyrics?.setAttribute("aria-label", "Показать текст песни");
+  requestAnimationFrame(updateLayoutInsets);
+}
+
+function toggleLyricsPanel() {
+  if (!dom.lyricsPanel || dom.lyricsPanel.hidden) return;
+  const isOpen = dom.lyricsPanel.classList.contains("is-visible");
+  setLyricsPanelOpen(!isOpen);
+}
+
+/* =============================================
    Audio Player
    ============================================= */
 
 function updatePlayButtonState() {
   if (!dom.miniPlayerPlay) return;
-  const playIcon = dom.miniPlayerPlay.querySelector(".icon-play-svg");
-  const pauseIcon = dom.miniPlayerPlay.querySelector(".icon-pause-svg");
-  if (playIcon) playIcon.hidden = isPlaying;
-  if (pauseIcon) pauseIcon.hidden = !isPlaying;
+  dom.miniPlayerPlay.classList.toggle("is-playing", isPlaying);
   dom.miniPlayerPlay.setAttribute("aria-label", isPlaying ? "Пауза" : "Воспроизвести");
 }
 
@@ -534,7 +606,10 @@ function selectTrack(track, act, autoPlay = true) {
 
   updateMiniPlayer();
   showMiniPlayer();
+  showLyrics(track);
   highlightPlayingTrack();
+
+  window.setTimeout(updateLayoutInsets, 0);
 
   if (!dom.audioElement) return;
 
@@ -615,6 +690,7 @@ function showMiniPlayer() {
   dom.miniPlayer.classList.add("is-visible");
   dom.miniPlayer.setAttribute("aria-hidden", "false");
   document.body.classList.add("has-mini-player");
+  requestAnimationFrame(updateLayoutInsets);
 }
 
 function hideMiniPlayer() {
@@ -628,9 +704,11 @@ function hideMiniPlayer() {
   dom.miniPlayer.classList.remove("is-visible");
   dom.miniPlayer.setAttribute("aria-hidden", "true");
   document.body.classList.remove("has-mini-player");
+  hideLyrics();
   selectedTrack = null;
   selectedTrackIndex = -1;
   highlightPlayingTrack();
+  updateLayoutInsets();
 }
 
 function initAudioPlayer() {
@@ -762,8 +840,6 @@ function bindEvents() {
     btn.addEventListener("click", () => smoothScrollTo(btn.dataset.scroll));
   });
 
-  document.getElementById("btn-copy-link")?.addEventListener("click", copyPageLink);
-  document.getElementById("btn-share")?.addEventListener("click", sharePage);
   dom.backToTop?.addEventListener("click", () => smoothScrollTo("#hero"));
 
   dom.searchInput?.addEventListener("input", handleSearchInput);
@@ -777,8 +853,13 @@ function bindEvents() {
   dom.miniPlayerPrev?.addEventListener("click", () => playAdjacent(-1));
   dom.miniPlayerNext?.addEventListener("click", () => playAdjacent(1));
   dom.miniPlayerClose?.addEventListener("click", hideMiniPlayer);
+  dom.lyricsPanelToggle?.addEventListener("click", toggleLyricsPanel);
+  dom.miniPlayerLyrics?.addEventListener("click", toggleLyricsPanel);
 
   dom.miniPlayerProgress?.addEventListener("click", seekAudio);
+  dom.miniPlayerProgress?.addEventListener("touchstart", (event) => {
+    seekAudio(event);
+  }, { passive: true });
   dom.miniPlayerProgress?.addEventListener("keydown", (e) => {
     if (!dom.audioElement?.duration) return;
     const step = dom.audioElement.duration * 0.05;
@@ -805,11 +886,14 @@ function init() {
     buildFlatTracklist();
     bindEvents();
     initAudioPlayer();
-    renderQuotes();
     renderTracklist();
+    renderFeaturedTracks();
+    updatePlayButtonState();
     initStaticReveal();
     initRevealObserver();
     initImageFallbacks();
+    initLayoutObserver();
+    openTrackFromUrl();
 
     if (dom.footerYear) {
       dom.footerYear.textContent = new Date().getFullYear();
